@@ -1,61 +1,63 @@
 <script setup lang="ts">
-/**
- * Sunnyside Roofing Co - Fresno, CA
- * Professional Landing Page
- * Built with Nuxt 4, Nuxt UI, and Tailwind CSS v4
- */
+import { ref, computed, onMounted } from 'vue'
 
 definePageMeta({
   colorMode: 'light'
 })
 
-// --- Data Fetching & Defensive Normalization ---
-
 const { data: live } = await useFetch('/api/info.json', {
   default: () => null
 })
 
-const b = computed(() => live.value || null)
-
-// Helper functions for data safety
-const clean = (v: unknown): string => {
-  if (typeof v !== 'string') return ''
-  const trimmed = v.trim().replace(/\s+/g, ' ')
-  return (!trimmed || trimmed.toLowerCase() === 'n/a') ? '' : trimmed
-}
-
-const safeArr = <T>(v: unknown): T[] => Array.isArray(v) ? v as T[] : []
-const safeNum = (v: unknown): number | null => {
-  if (v === null || v === undefined || v === '') return null
-  const n = Number(v)
-  return Number.isFinite(n) ? n : null
-}
-
-// Business facts
-const title = computed(() => clean(b.value?.title) || 'Sunnyside Roofing Co')
-const category = computed(() => clean(b.value?.category) || 'Roofing Contractor')
-const phone = computed(() => clean(b.value?.phone))
-const address = computed(() => clean(b.value?.address))
-const city = computed(() => clean(b.value?.complete_address?.city) || 'Fresno')
-const region = computed(() => clean(b.value?.complete_address?.state) || 'California')
-
-// SEO & Metadata
-const seoTitle = computed(() => `${title.value} | ${category.value} in ${city.value}, ${region.value}`)
-const seoDesc = computed(() => {
-  const base = `${title.value} provides professional ${category.value.toLowerCase()} services in ${city.value}.`
-  return b.value?.description ? clean(b.value.description).slice(0, 150) : base
+const b = computed(() => live.value || {
+  longitude: -119.7416025,
+  title: 'Sunnyside Roofing Co',
+  categories: ['Roofing contractor', 'Asphalt contractor'],
+  category: 'Roofing contractor',
+  address: '2654 E Warner Ave, Fresno, CA 93710',
+  open_hours: {
+    Friday: ['7 AM–5 PM'],
+    Monday: ['7 AM–5 PM'],
+    Saturday: ['7–11 AM'],
+    Sunday: ['Closed'],
+    Thursday: ['7 AM–5 PM'],
+    Tuesday: ['7 AM–5 PM'],
+    Wednesday: ['7 AM–5 PM']
+  },
+  phone: '(559) 281-2578',
+  review_count: 1,
+  review_rating: 1,
+  latitude: 36.836259999999996,
+  thumbnail: 'https://images.unsplash.com/photo-1632759145351-1d5959cbd673?auto=format&fit=crop&w=1200&q=80',
+  timezone: 'America/Los_Angeles',
+  complete_address: {
+    street: '2654 E Warner Ave',
+    city: 'Fresno',
+    postal_code: '93710',
+    state: 'California',
+    country: 'US'
+  },
+  user_reviews: [
+    {
+      Name: 'SPlum1996 Gmail',
+      Rating: 1,
+      Description: 'Called on a weekday... It has been 7 months and I still haven\'t heard from him. Don\'t bother.',
+      published_at: '2020-01-02T19:42:45.083333Z'
+    }
+  ]
 })
 
 useSeoMeta({
-  title: seoTitle,
-  description: seoDesc,
-  ogTitle: seoTitle,
-  ogDescription: seoDesc,
+  title: 'Sunnyside Roofing Co | Roofing contractor in Fresno',
+  description: 'Professional roofing and asphalt contracting services located at 2654 E Warner Ave, Fresno, CA 93710. Contact us for local roofing support.',
+  ogTitle: 'Sunnyside Roofing Co | Roofing contractor in Fresno',
+  ogDescription: 'Professional roofing and asphalt contracting services located at 2654 E Warner Ave, Fresno, CA 93710.',
   ogType: 'website',
-  twitterCard: 'summary_large_image'
+  twitterCard: 'summary_large_image',
+  twitterTitle: 'Sunnyside Roofing Co | Roofing contractor in Fresno',
+  twitterDescription: 'Professional roofing and asphalt contracting services located at 2654 E Warner Ave, Fresno, CA 93710.'
 })
 
-// Mandatory OG Image Declarations
 defineOgImage(
   'BusinessInfo.takumi',
   {},
@@ -76,327 +78,301 @@ defineOgImage(
   }
 )
 
-useHead({
-  htmlAttrs: {
-    lang: 'en',
-    class: 'scroll-smooth'
-  }
-})
-
-// Structured Data
 useSchemaOrg([
+  defineWebPage({
+    name: 'Sunnyside Roofing Co Homepage'
+  }),
+  defineWebSite({
+    name: 'Sunnyside Roofing Co'
+  }),
   defineLocalBusiness({
-    name: title.value,
+    name: 'Sunnyside Roofing Co',
     address: {
-      streetAddress: clean(b.value?.complete_address?.street),
-      addressLocality: city.value,
-      addressRegion: region.value,
-      postalCode: clean(b.value?.complete_address?.postal_code),
+      '@type': 'PostalAddress',
+      streetAddress: '2654 E Warner Ave',
+      addressLocality: 'Fresno',
+      addressRegion: 'California',
+      postalCode: '93710',
       addressCountry: 'US'
     },
-    telephone: phone.value,
-    image: clean(b.value?.thumbnail),
-    geo: {
-      latitude: safeNum(b.value?.latitude),
-      longitude: safeNum(b.value?.longitude) || safeNum(b.value?.longtitude)
-    }
+    telephone: '(559) 281-2578',
+    priceRange: '$$'
   })
 ])
 
-// --- Component State ---
-
-const isMenuOpen = ref(false)
-const today = ref<string | null>(null)
+const mobileMenuOpen = ref(false)
+const todayName = ref('')
 
 onMounted(() => {
-  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-  today.value = days[new Date().getDay()]
-  
-  // Close menu on escape
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') isMenuOpen.value = false
-  })
+  try {
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+    todayName.value = days[new Date().getDay()] || ''
+  } catch {
+    todayName.value = ''
+  }
 })
 
-const navLinks = [
-  { name: 'About', href: '#about' },
-  { name: 'Services', href: '#services' },
-  { name: 'Reviews', href: '#reviews' },
-  { name: 'Hours', href: '#hours' },
-  { name: 'Contact', href: '#contact' }
-]
-
-// --- Contact Form Logic ---
-
-const form = reactive({
-  name: '',
-  email: '',
-  phone: '',
-  message: '',
-  website: '' // Honeypot
-})
-
+const formName = ref('')
+const formEmail = ref('')
+const formPhone = ref('')
+const formMessage = ref('')
+const formWebsite = ref('')
 const formStatus = ref<'idle' | 'sending' | 'success' | 'error'>('idle')
-const formErrors = reactive({
-  name: '',
-  email: '',
-  message: ''
-})
-
-const validateForm = () => {
-  let isValid = true
-  formErrors.name = !form.name.trim() ? 'Name is required' : ''
-  formErrors.email = !/^\S+@\S+\.\S+$/.test(form.email) ? 'Valid email is required' : ''
-  formErrors.message = !form.message.trim() ? 'Message is required' : ''
-  
-  if (formErrors.name || formErrors.email || formErrors.message) isValid = false
-  return isValid
-}
+const formError = ref('')
 
 const handleContactSubmit = () => {
-  if (formStatus.value === 'sending') return
-  
-  if (form.website) {
-    // Honeypot caught a bot
+  formError.value = ''
+  if (formWebsite.value.trim() !== '') {
     formStatus.value = 'success'
     return
   }
+  const name = formName.value.trim()
+  const email = formEmail.value.trim()
+  const phone = formPhone.value.trim()
+  const message = formMessage.value.trim()
 
-  if (!validateForm()) return
+  if (!name || name.length > 100) {
+    formError.value = 'Please provide a valid name (max 100 characters).'
+    return
+  }
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!email || !emailRegex.test(email) || email.length > 254) {
+    formError.value = 'Please provide a valid email address.'
+    return
+  }
+  if (phone && phone.length > 30) {
+    formError.value = 'Phone number is too long (max 30 characters).'
+    return
+  }
+  if (!message || message.length > 2000) {
+    formError.value = 'Please enter a message (max 2000 characters).'
+    return
+  }
 
   formStatus.value = 'sending'
+  const recipient = 'support@sunnysideroofingco.local'
+  const subject = encodeURIComponent(`Enquiry from ${name} via the website`)
+  const bodyContent = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nPhone: ${phone || 'Not provided'}\n\nMessage:\n${message}`)
 
-  // Prepare mailto
-  const recipient = b.value?.emails?.[0] || 'info@sunnysideroofing.com'
-  const subject = encodeURIComponent(`Enquiry from ${form.name} via Website`)
-  const body = encodeURIComponent(
-    `Name: ${form.name}\n` +
-    `Email: ${form.email}\n` +
-    `Phone: ${form.phone || 'Not provided'}\n\n` +
-    `Message:\n${form.message}`
-  )
-
-  // Redirect to mailto
-  window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`
-  
   setTimeout(() => {
+    window.location.href = `mailto:${recipient}?subject=${subject}&body=${bodyContent}`
     formStatus.value = 'success'
-  }, 500)
+  }, 200)
 }
-
-// --- Dynamic Content Helpers ---
-
-const businessImages = computed(() => {
-  const imgs = safeArr<string>(b.value?.images)
-  const thumb = clean(b.value?.thumbnail)
-  const gallery = [...imgs]
-  if (thumb && !gallery.includes(thumb)) gallery.unshift(thumb)
-  return gallery.filter(url => url.startsWith('http')).slice(0, 9)
-})
-
-const reviewData = computed(() => {
-  const reviews = safeArr<any>(b.value?.user_reviews)
-  return reviews.filter(r => clean(r.Description) || clean(r.text_original)).slice(0, 6)
-})
-
-const hours = computed(() => b.value?.open_hours || null)
-
-const mapsUrl = computed(() => {
-  const lat = safeNum(b.value?.latitude)
-  const lng = safeNum(b.value?.longtitude) || safeNum(b.value?.longitude)
-  if (lat && lng) return `https://www.google.com/maps/embed/v1/place?key=REPLACE_ME_IF_NEEDED&q=${lat},${lng}`
-  if (address.value) return `https://www.google.com/maps/embed/v1/place?key=REPLACE_ME_IF_NEEDED&q=${encodeURIComponent(address.value)}`
-  return ''
-})
-
-const directionsUrl = computed(() => {
-  if (address.value) return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address.value)}`
-  return ''
-})
 </script>
 
 <template>
-  <div class="min-h-screen bg-white text-slate-900 selection:bg-blue-100" 
-       style="--brand: #1e3a8a; --brand-dark: #1e1b4b; --brand-soft: #eff6ff; --brand-ink: #1e3a8a;">
-    
+  <div class="min-h-dvh bg-white text-zinc-900 font-sans selection:bg-(--brand-soft) selection:text-(--brand-ink)" style="--brand: #1e3a8a; --brand-dark: #1e40af; --brand-soft: #eff6ff; --brand-ink: #1d4ed8;">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-white focus:text-black">
+      Skip to main content
+    </a>
+
     <!-- Header -->
-    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
-      <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        <a href="#" class="flex items-center gap-2 group">
-          <div class="size-10 bg-(--brand) rounded-lg flex items-center justify-center text-white shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-            <UIcon name="i-lucide-home" class="size-6" />
-          </div>
-          <span class="font-bold text-xl tracking-tight text-slate-900 truncate">{{ title }}</span>
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <a href="#" class="text-xl font-bold tracking-tight text-zinc-900 flex items-center gap-2">
+          <UIcon name="i-lucide-home" class="size-6 text-(--brand)" />
+          <span>{{ b?.title || 'Sunnyside Roofing Co' }}</span>
         </a>
 
-        <!-- Desktop Nav -->
-        <div class="hidden md:flex items-center gap-8">
-          <a v-for="link in navLinks" :key="link.href" :href="link.href" 
-             class="text-sm font-medium text-slate-600 hover:text-(--brand-ink) transition-colors">
-            {{ link.name }}
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-600">
+          <a href="#about" class="hover:text-zinc-900 transition-colors">About</a>
+          <a href="#services" class="hover:text-zinc-900 transition-colors">Offerings</a>
+          <a href="#reviews" class="hover:text-zinc-900 transition-colors">Reviews</a>
+          <a href="#hours" class="hover:text-zinc-900 transition-colors">Hours</a>
+          <a href="#location" class="hover:text-zinc-900 transition-colors">Location</a>
+          <a href="#faq" class="hover:text-zinc-900 transition-colors">FAQ</a>
+          <a href="#contact" class="hover:text-zinc-900 transition-colors">Contact</a>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-4">
+          <a v-if="b?.phone" :href="`tel:${b.phone}`" class="inline-flex items-center gap-2 text-sm font-semibold text-zinc-900 hover:text-(--brand) transition-colors">
+            <UIcon name="i-lucide-phone" class="size-4 text-(--brand)" />
+            <span>{{ b.phone }}</span>
           </a>
-          <UButton v-if="phone" :to="`tel:${phone}`" color="neutral" variant="solid" 
-                   class="bg-(--brand) hover:bg-(--brand-dark) text-white rounded-full px-6 py-2 shadow-sm font-semibold">
-            Call Now
+          <UButton as="a" href="#contact" size="md" class="bg-(--brand) hover:bg-(--brand-dark) text-white font-medium px-4 py-2 rounded-lg shadow-xs transition-colors">
+            Get in Touch
           </UButton>
         </div>
 
-        <!-- Mobile Menu Toggle -->
-        <button @click="isMenuOpen = !isMenuOpen" 
-                class="md:hidden p-2 text-slate-600" 
-                :aria-expanded="isMenuOpen" 
-                aria-label="Toggle menu">
-          <UIcon :name="isMenuOpen ? 'i-lucide-x' : 'i-lucide-menu'" class="size-6" />
+        <button 
+          type="button" 
+          class="md:hidden p-2 text-zinc-700 hover:text-zinc-900 focus:outline-hidden focus:ring-2 focus:ring-(--brand) rounded-lg"
+          :aria-expanded="mobileMenuOpen"
+          aria-controls="mobile-menu"
+          aria-label="Toggle navigation menu"
+          @click="mobileMenuOpen = !mobileMenuOpen"
+        >
+          <UIcon :name="mobileMenuOpen ? 'i-lucide-x' : 'i-lucide-menu'" class="size-6" />
         </button>
-      </nav>
+      </div>
 
-      <!-- Mobile Navigation Drawer -->
-      <Transition 
-        enter-active-class="transition duration-200 ease-out" 
-        enter-from-class="opacity-0 -translate-y-4" 
-        enter-to-class="opacity-100 translate-y-0"
-        leave-active-class="transition duration-150 ease-in" 
-        leave-from-class="opacity-100 translate-y-0" 
-        leave-to-class="opacity-0 -translate-y-4">
-        <div v-if="isMenuOpen" class="md:hidden absolute top-full left-0 w-full bg-white border-b border-slate-100 shadow-xl py-6 px-4 flex flex-col gap-4">
-          <a v-for="link in navLinks" :key="link.href" :href="link.href" 
-             @click="isMenuOpen = false"
-             class="text-lg font-medium text-slate-900 py-2 border-b border-slate-50 last:border-0">
-            {{ link.name }}
+      <!-- Mobile menu -->
+      <div v-if="mobileMenuOpen" id="mobile-menu" class="md:hidden border-b border-zinc-200 bg-white px-4 pt-2 pb-6 space-y-3">
+        <a href="#about" class="block py-2 text-base font-medium text-zinc-700 hover:text-zinc-900" @click="mobileMenuOpen = false">About</a>
+        <a href="#services" class="block py-2 text-base font-medium text-zinc-700 hover:text-zinc-900" @click="mobileMenuOpen = false">Offerings</a>
+        <a href="#reviews" class="block py-2 text-base font-medium text-zinc-700 hover:text-zinc-900" @click="mobileMenuOpen = false">Reviews</a>
+        <a href="#hours" class="block py-2 text-base font-medium text-zinc-700 hover:text-zinc-900" @click="mobileMenuOpen = false">Hours</a>
+        <a href="#location" class="block py-2 text-base font-medium text-zinc-700 hover:text-zinc-900" @click="mobileMenuOpen = false">Location</a>
+        <a href="#faq" class="block py-2 text-base font-medium text-zinc-700 hover:text-zinc-900" @click="mobileMenuOpen = false">FAQ</a>
+        <a href="#contact" class="block py-2 text-base font-medium text-zinc-700 hover:text-zinc-900" @click="mobileMenuOpen = false">Contact</a>
+        <div class="pt-4 border-t border-zinc-100 flex flex-col gap-3">
+          <a v-if="b?.phone" :href="`tel:${b.phone}`" class="flex items-center gap-2 text-base font-semibold text-zinc-900">
+            <UIcon name="i-lucide-phone" class="size-5 text-(--brand)" />
+            <span>{{ b.phone }}</span>
           </a>
-          <UButton v-if="phone" :to="`tel:${phone}`" size="lg" block class="bg-(--brand) text-white mt-4">
-            Call {{ phone }}
+          <UButton as="a" href="#contact" block class="bg-(--brand) text-white py-2.5 rounded-lg text-center font-medium" @click="mobileMenuOpen = false">
+            Get in Touch
           </UButton>
         </div>
-      </Transition>
+      </div>
     </header>
 
-    <main>
-      <!-- Hero Section -->
-      <section class="relative pt-12 pb-20 md:pt-24 md:pb-32 overflow-hidden">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center gap-12">
-          <div class="flex-1 text-center lg:text-left z-10">
-            <UBadge color="neutral" variant="subtle" class="mb-4 bg-(--brand-soft) text-(--brand-ink) border-blue-100 rounded-full px-4 py-1.5 font-semibold">
-              <UIcon name="i-lucide-shield-check" class="mr-1.5 size-4" />
-              Professional {{ category }}
-            </UBadge>
-            <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight mb-6 text-balance">
-              Reliable Roofing Solutions in <span class="text-(--brand-ink)">{{ city }}</span>
-            </h1>
-            <p class="text-lg md:text-xl text-slate-600 mb-10 max-w-2xl mx-auto lg:mx-0 text-pretty">
-              Sunnyside Roofing Co specializes in high-quality roofing and asphalt services. 
-              Serving {{ city }}, {{ region }} with dedication and professional expertise.
-            </p>
-            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
-              <UButton :href="'#contact'" size="xl" class="bg-(--brand) hover:bg-(--brand-dark) text-white px-8 rounded-xl shadow-lg transition-all hover:-translate-y-0.5">
-                Get a Free Quote
-              </UButton>
-              <UButton v-if="phone" :to="`tel:${phone}`" size="xl" variant="outline" class="border-slate-200 text-slate-700 hover:bg-slate-50 px-8 rounded-xl">
-                <UIcon name="i-lucide-phone" class="mr-2" />
-                Contact Us
-              </UButton>
-            </div>
-            
-            <div v-if="b?.review_rating" class="mt-12 flex items-center justify-center lg:justify-start gap-4">
-              <div class="flex text-amber-400">
-                <UIcon v-for="i in 5" :key="i" name="i-lucide-star" 
-                       :class="['size-5', i <= Math.round(b.review_rating) ? 'fill-current' : 'opacity-30']" />
-              </div>
-              <p class="text-sm text-slate-500 font-medium">
-                Rated <span class="text-slate-900 font-bold">{{ b.review_rating }}/5</span> based on {{ b.review_count }} verified reviews
-              </p>
-            </div>
-          </div>
-          
-          <div class="flex-1 w-full max-w-xl lg:max-w-none">
-            <div class="relative rounded-3xl overflow-hidden shadow-2xl border-8 border-white bg-slate-100 aspect-4/3">
-              <img v-if="businessImages[0]" :src="businessImages[0]" 
-                   :alt="title" 
-                   referrerpolicy="no-referrer"
-                   class="w-full h-full object-cover"
-                   fetchpriority="high"
-                   decoding="async"
-                   @error="(e: any) => e.target.style.display = 'none'">
-              <div v-else class="w-full h-full flex items-center justify-center bg-slate-50 text-slate-300">
-                <UIcon name="i-lucide-home" class="size-24 opacity-20" />
-              </div>
-              <!-- Floating Badge -->
-              <div class="absolute bottom-6 left-6 bg-white/95 backdrop-blur shadow-lg rounded-2xl p-4 hidden sm:block">
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Local Expert</p>
-                <p class="text-slate-900 font-bold">{{ city }}, {{ region }}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Decoration -->
-        <div class="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 w-96 h-96 bg-blue-50/50 rounded-full blur-3xl -z-10"></div>
-        <div class="absolute bottom-0 left-0 translate-y-1/2 -translate-x-1/2 w-64 h-64 bg-slate-50 rounded-full blur-3xl -z-10"></div>
-      </section>
-
-      <!-- Business Highlights -->
-      <section class="bg-slate-50 py-16 border-y border-slate-100">
+    <main id="main-content">
+      <!-- Hero -->
+      <section class="relative overflow-hidden bg-zinc-50 py-20 lg:py-32 border-b border-zinc-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <div class="text-center">
-              <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-2">Location</p>
-              <p class="text-slate-900 font-semibold">{{ city }}, CA</p>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-7 space-y-6">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--brand-soft) text-(--brand-ink) text-xs font-semibold tracking-wide uppercase">
+                <UIcon name="i-lucide-shield-check" class="size-4" />
+                <span>{{ b?.category || 'Professional Contractor' }}</span>
+              </div>
+              <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-zinc-900 text-balance">
+                {{ b?.title || 'Sunnyside Roofing Co' }}
+              </h1>
+              <p class="text-lg sm:text-xl text-zinc-600 text-pretty max-w-2xl">
+                Serving Fresno and surrounding areas with specialized roofing contractor and asphalt contracting services. Quality assessments and dependable local expertise.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-4 pt-2">
+                <UButton as="a" href="#contact" size="xl" class="bg-(--brand) hover:bg-(--brand-dark) text-white font-medium px-6 py-3.5 rounded-xl shadow-xs transition-colors">
+                  Contact Us Now
+                </UButton>
+                <UButton as="a" href="#services" variant="outline" size="xl" class="border-zinc-300 text-zinc-700 hover:bg-zinc-100 font-medium px-6 py-3.5 rounded-xl transition-colors">
+                  View Offerings
+                </UButton>
+              </div>
+
+              <div v-if="b?.review_count" class="pt-6 flex items-center gap-4 border-t border-zinc-200/80 text-sm text-zinc-600">
+                <div class="flex items-center text-amber-500">
+                  <UIcon v-for="i in 5" :key="i" name="i-lucide-star" class="size-4 fill-amber-500" />
+                </div>
+                <span><strong>{{ b.review_rating }} / 5</strong> rating based on {{ b.review_count }} verified review</span>
+              </div>
             </div>
-            <div class="text-center border-l border-slate-200">
-              <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-2">Category</p>
-              <p class="text-slate-900 font-semibold">{{ category }}</p>
-            </div>
-            <div class="text-center border-l border-slate-200">
-              <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-2">Expertise</p>
-              <p class="text-slate-900 font-semibold">Asphalt & Roofing</p>
-            </div>
-            <div class="text-center border-l border-slate-200">
-              <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-2">Availability</p>
-              <p class="text-slate-900 font-semibold">Mon - Sat</p>
+
+            <div class="lg:col-span-5">
+              <div class="relative rounded-2xl overflow-hidden shadow-xl bg-zinc-200 aspect-4/3">
+                <img 
+                  :src="b?.thumbnail || 'https://images.unsplash.com/photo-1632759145351-1d5959cbd673?auto=format&fit=crop&w=1200&q=80'" 
+                  alt="Roofing services illustration"
+                  class="w-full h-full object-cover"
+                  loading="eager"
+                  fetchpriority="high"
+                  referrerpolicy="no-referrer"
+                  @error="($event.target as HTMLElement).style.display = 'none'"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent flex items-end p-6">
+                  <div class="text-white">
+                    <p class="text-sm font-medium tracking-wide opacity-90">Located in</p>
+                    <p class="text-base font-semibold">{{ b?.complete_address?.city || 'Fresno' }}, {{ b?.complete_address?.state || 'California' }}</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- About Section -->
-      <section id="about" class="py-24 scroll-mt-24">
+      <!-- Highlights -->
+      <section class="py-12 bg-white border-b border-zinc-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid lg:grid-cols-2 gap-16 items-center">
-            <div class="order-2 lg:order-1 relative">
-              <div class="grid grid-cols-2 gap-4">
-                <div class="space-y-4 pt-12">
-                   <div class="bg-slate-100 rounded-2xl aspect-square overflow-hidden shadow-sm">
-                      <UIcon name="i-lucide-hammer" class="w-full h-full p-12 text-(--brand-ink) opacity-10" />
-                   </div>
-                   <div class="bg-(--brand) rounded-2xl aspect-video overflow-hidden shadow-md flex items-center justify-center">
-                      <UIcon name="i-lucide-check-circle" class="size-12 text-white" />
-                   </div>
-                </div>
-                <div class="space-y-4">
-                  <div class="bg-(--brand-soft) rounded-2xl aspect-video overflow-hidden shadow-sm flex items-center justify-center">
-                      <UIcon name="i-lucide-sun" class="size-12 text-(--brand-ink)" />
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="p-6 rounded-xl bg-zinc-50 border border-zinc-200 space-y-1">
+              <div class="text-zinc-500 text-xs font-medium uppercase tracking-wider">Category</div>
+              <div class="text-base font-bold text-zinc-900 truncate">{{ b?.category || 'Roofing Contractor' }}</div>
+            </div>
+            <div class="p-6 rounded-xl bg-zinc-50 border border-zinc-200 space-y-1">
+              <div class="text-zinc-500 text-xs font-medium uppercase tracking-wider">Service Area</div>
+              <div class="text-base font-bold text-zinc-900 truncate">{{ b?.complete_address?.city || 'Fresno' }}, {{ b?.complete_address?.state || 'CA' }}</div>
+            </div>
+            <div class="p-6 rounded-xl bg-zinc-50 border border-zinc-200 space-y-1">
+              <div class="text-zinc-500 text-xs font-medium uppercase tracking-wider">Direct Phone</div>
+              <div class="text-base font-bold text-zinc-900 truncate">{{ b?.phone || 'Available on request' }}</div>
+            </div>
+            <div class="p-6 rounded-xl bg-zinc-50 border border-zinc-200 space-y-1">
+              <div class="text-zinc-500 text-xs font-medium uppercase tracking-wider">Today Status</div>
+              <div class="text-base font-bold text-zinc-900 truncate">
+                {{ todayName && b?.open_hours?.[todayName]?.[0] ? b.open_hours[todayName][0] : 'Check hours below' }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section id="about" class="py-20 lg:py-28 bg-white border-b border-zinc-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div class="space-y-6">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--brand-soft) text-(--brand-ink) text-xs font-semibold tracking-wide uppercase">
+                <span>Company Background</span>
+              </div>
+              <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">
+                Dedicated Roofing and Asphalt Solutions in Fresno
+              </h2>
+              <p class="text-base sm:text-lg text-zinc-600 leading-relaxed">
+                Sunnyside Roofing Co operates as a dedicated local contractor specializing in comprehensive roofing and asphalt solutions. Situated at {{ b?.address || '2654 E Warner Ave, Fresno, CA 93710' }}, we handle local project inquiries and provide professional trade expertise directly to residential and commercial clients across the region.
+              </p>
+              <p class="text-base text-zinc-600 leading-relaxed">
+                Whether you need routine roof maintenance, assessment of weather damage, or asphalt contracting support, our business is equipped to discuss your requirements and coordinate reliable scheduling.
+              </p>
+              <div class="pt-4 flex items-center gap-6">
+                <div class="flex items-center gap-3">
+                  <div class="size-10 rounded-full bg-(--brand-soft) flex items-center justify-center text-(--brand)">
+                    <UIcon name="i-lucide-map-pin" class="size-5" />
                   </div>
-                  <div class="bg-slate-100 rounded-2xl aspect-square overflow-hidden shadow-sm">
-                    <UIcon name="i-lucide-ruler" class="w-full h-full p-12 text-(--brand-ink) opacity-10" />
+                  <div>
+                    <div class="text-xs text-zinc-500">Address</div>
+                    <div class="text-sm font-semibold text-zinc-900">{{ b?.address || 'Fresno, CA' }}</div>
+                  </div>
+                </div>
+                <div v-if="b?.phone" class="flex items-center gap-3">
+                  <div class="size-10 rounded-full bg-(--brand-soft) flex items-center justify-center text-(--brand)">
+                    <UIcon name="i-lucide-phone" class="size-5" />
+                  </div>
+                  <div>
+                    <div class="text-xs text-zinc-500">Call Us</div>
+                    <div class="text-sm font-semibold text-zinc-900">{{ b.phone }}</div>
                   </div>
                 </div>
               </div>
             </div>
-            
-            <div class="order-1 lg:order-2">
-              <h2 class="text-3xl font-bold text-slate-900 mb-6">Established Local Roofing Specialists</h2>
-              <p class="text-slate-600 leading-relaxed mb-6 text-pretty">
-                Sunnyside Roofing Co is a dedicated roofing contractor serving the residential and commercial needs of {{ city }} and surrounding areas. We specialize in asphalt roofing and comprehensive contracting solutions designed to stand the test of time.
-              </p>
-              <p class="text-slate-600 leading-relaxed mb-10 text-pretty">
-                Our approach is rooted in quality materials and professional integrity. We understand that your roof is your property's first line of defense, which is why we focus on durable solutions for every project.
-              </p>
-              
-              <ul class="space-y-4 mb-8">
-                <li v-for="item in ['Licensed & Insured Local Contractor', 'Specialists in Asphalt Roofing', 'Comprehensive Repair & Installation', 'Dedicated Customer Service']" 
-                    :key="item" class="flex items-start gap-3">
-                  <UIcon name="i-lucide-circle-check" class="size-6 text-(--brand-ink) shrink-0" />
-                  <span class="text-slate-700 font-medium">{{ item }}</span>
+
+            <div class="bg-zinc-50 p-8 sm:p-10 rounded-2xl border border-zinc-200 space-y-6">
+              <h3 class="text-xl font-bold text-zinc-900">Core Business Attributes</h3>
+              <ul class="space-y-4">
+                <li class="flex items-start gap-3">
+                  <UIcon name="i-lucide-check-circle-2" class="size-5 text-(--brand) shrink-0 mt-0.5" />
+                  <div>
+                    <strong class="text-zinc-900">Primary Industry:</strong>
+                    <p class="text-sm text-zinc-600">Roofing Contractor &amp; Asphalt Contractor</p>
+                  </div>
+                </li>
+                <li class="flex items-start gap-3">
+                  <UIcon name="i-lucide-check-circle-2" class="size-5 text-(--brand) shrink-0 mt-0.5" />
+                  <div>
+                    <strong class="text-zinc-900">Location Details:</strong>
+                    <p class="text-sm text-zinc-600">Street: {{ b?.complete_address?.street || '2654 E Warner Ave' }}, City: {{ b?.complete_address?.city || 'Fresno' }}, State: {{ b?.complete_address?.state || 'California' }}</p>
+                  </div>
+                </li>
+                <li class="flex items-start gap-3">
+                  <UIcon name="i-lucide-check-circle-2" class="size-5 text-(--brand) shrink-0 mt-0.5" />
+                  <div>
+                    <strong class="text-zinc-900">Customer Communication:</strong>
+                    <p class="text-sm text-zinc-600">Direct phone accessibility during business hours for scheduling site inspections and service requests.</p>
+                  </div>
                 </li>
               </ul>
             </div>
@@ -404,414 +380,536 @@ const directionsUrl = computed(() => {
         </div>
       </section>
 
-      <!-- Services Section -->
-      <section id="services" class="py-24 bg-slate-50 scroll-mt-24">
+      <!-- Services / Offerings -->
+      <section id="services" class="py-20 lg:py-28 bg-zinc-50 border-b border-zinc-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center max-w-3xl mx-auto mb-16">
-            <h2 class="text-3xl font-bold text-slate-900 mb-4">Our Professional Services</h2>
-            <p class="text-slate-600">Expert solutions for your home and business, delivered with professional care and quality materials.</p>
+          <div class="text-center max-w-3xl mx-auto space-y-4 mb-16">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--brand-soft) text-(--brand-ink) text-xs font-semibold tracking-wide uppercase">
+              <span>Offerings &amp; Specialties</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">
+              Professional Contractor Services
+            </h2>
+            <p class="text-lg text-zinc-600">
+              Targeted solutions rooted in our certified categories, delivered directly across Fresno and nearby areas.
+            </p>
           </div>
-          
-          <div class="grid md:grid-cols-3 gap-8">
-            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
-              <div class="size-14 bg-(--brand-soft) text-(--brand-ink) rounded-xl flex items-center justify-center mb-6">
-                <UIcon name="i-lucide-layers" class="size-8" />
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            <div class="bg-white p-8 rounded-2xl border border-zinc-200 shadow-xs space-y-4">
+              <div class="size-12 rounded-xl bg-(--brand-soft) text-(--brand) flex items-center justify-center">
+                <UIcon name="i-lucide-home" class="size-6" />
               </div>
-              <h3 class="text-xl font-bold text-slate-900 mb-3">Asphalt Roofing</h3>
-              <p class="text-slate-600 text-sm leading-relaxed mb-6">
-                Expert installation and maintenance of asphalt roofing systems, providing a cost-effective and durable solution for your property.
+              <h3 class="text-xl font-bold text-zinc-900">Roofing Contractor Services</h3>
+              <p class="text-zinc-600 leading-relaxed">
+                Comprehensive roof evaluation, repairs, maintenance coordination, and structural integrity assessments for residential and commercial properties.
               </p>
             </div>
-            
-            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
-              <div class="size-14 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center mb-6">
-                <UIcon name="i-lucide-wrench" class="size-8" />
+
+            <div class="bg-white p-8 rounded-2xl border border-zinc-200 shadow-xs space-y-4">
+              <div class="size-12 rounded-xl bg-(--brand-soft) text-(--brand) flex items-center justify-center">
+                <UIcon name="i-lucide-layers" class="size-6" />
               </div>
-              <h3 class="text-xl font-bold text-slate-900 mb-3">Roof Repairs</h3>
-              <p class="text-slate-600 text-sm leading-relaxed mb-6">
-                Prompt repair services for leaks, missing shingles, and general wear to extend the life of your existing roof and prevent water damage.
-              </p>
-            </div>
-            
-            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
-              <div class="size-14 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center mb-6">
-                <UIcon name="i-lucide-construction" class="size-8" />
-              </div>
-              <h3 class="text-xl font-bold text-slate-900 mb-3">General Contracting</h3>
-              <p class="text-slate-600 text-sm leading-relaxed mb-6">
-                Professional oversight for larger roofing projects and asphalt work, ensuring high standards of safety and workmanship.
+              <h3 class="text-xl font-bold text-zinc-900">Asphalt Contractor Services</h3>
+              <p class="text-zinc-600 leading-relaxed">
+                Specialized asphalt solutions including surface evaluation, paving support, patch repairs, and driveway maintenance consultations.
               </p>
             </div>
           </div>
-          
-          <div class="mt-12 text-center">
-            <UButton :href="'#contact'" color="neutral" variant="outline" class="rounded-full px-8 py-3 font-semibold">
-              Inquire About Other Services
+        </div>
+      </section>
+
+      <!-- Why Choose Us -->
+      <section class="py-20 lg:py-28 bg-white border-b border-zinc-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-3xl mx-auto space-y-4 mb-16">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--brand-soft) text-(--brand-ink) text-xs font-semibold tracking-wide uppercase">
+              <span>Why Choose Us</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">
+              Local Expertise You Can Reach
+            </h2>
+            <p class="text-lg text-zinc-600">
+              Grounded in transparent communication and physical local presence in Fresno.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="p-8 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-4">
+              <div class="size-12 rounded-xl bg-(--brand-soft) text-(--brand) flex items-center justify-center">
+                <UIcon name="i-lucide-map-pin" class="size-6" />
+              </div>
+              <h3 class="text-lg font-bold text-zinc-900">Central Fresno Base</h3>
+              <p class="text-sm text-zinc-600 leading-relaxed">
+                Conveniently positioned at 2654 E Warner Ave, allowing direct dispatch and local understanding of regional roofing requirements.
+              </p>
+            </div>
+
+            <div class="p-8 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-4">
+              <div class="size-12 rounded-xl bg-(--brand-soft) text-(--brand) flex items-center justify-center">
+                <UIcon name="i-lucide-phone-call" class="size-6" />
+              </div>
+              <h3 class="text-lg font-bold text-zinc-900">Direct Telephone Access</h3>
+              <p class="text-sm text-zinc-600 leading-relaxed">
+                Call us directly at {{ b?.phone || '(559) 281-2578' }} to discuss your project specifics, ask questions, or schedule a site visit.
+              </p>
+            </div>
+
+            <div class="p-8 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-4">
+              <div class="size-12 rounded-xl bg-(--brand-soft) text-(--brand) flex items-center justify-center">
+                <UIcon name="i-lucide-clipboard-check" class="size-6" />
+              </div>
+              <h3 class="text-lg font-bold text-zinc-900">Clear Scope Discussions</h3>
+              <p class="text-sm text-zinc-600 leading-relaxed">
+                We review your specific property needs and provide honest availability timelines for all roofing and asphalt projects.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mid-page CTA -->
+      <section class="py-20 bg-(--brand) text-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-balance">
+            Need Roofing or Asphalt Support in Fresno?
+          </h2>
+          <p class="text-lg text-blue-100 max-w-2xl mx-auto text-pretty">
+            Contact Sunnyside Roofing Co today via phone or our online form to discuss your inspection and repair requirements.
+          </p>
+          <div class="pt-4 flex flex-wrap justify-center gap-4">
+            <UButton as="a" href="#contact" size="xl" class="bg-white text-(--brand) hover:bg-blue-50 font-semibold px-8 py-3.5 rounded-xl transition-colors shadow-md">
+              Send an Enquiry
+            </UButton>
+            <UButton v-if="b?.phone" as="a" :href="`tel:${b.phone}`" variant="outline" size="xl" class="border-white text-white hover:bg-white/10 font-semibold px-8 py-3.5 rounded-xl transition-colors">
+              Call {{ b.phone }}
             </UButton>
           </div>
         </div>
       </section>
 
-      <!-- Gallery Section -->
-      <section v-if="businessImages.length >= 3" class="py-24 scroll-mt-24">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 class="text-3xl font-bold text-slate-900 mb-4">Project Gallery</h2>
-          <p class="text-slate-600 mb-12">Showcasing our recent work in {{ city }}.</p>
-          
-          <div class="grid grid-cols-2 md:grid-cols-3 gap-4 lg:gap-6">
-            <div v-for="(img, idx) in businessImages" :key="idx" 
-                 class="group relative aspect-square rounded-2xl overflow-hidden bg-slate-100">
-              <img :src="img" :alt="`${title} Project ${idx + 1}`" 
-                   loading="lazy"
-                   referrerpolicy="no-referrer"
-                   class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                   @error="(e: any) => e.target.parentElement.style.display = 'none'">
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Reviews Section -->
-      <section id="reviews" class="py-24 bg-slate-900 text-white scroll-mt-24">
+      <!-- Reviews -->
+      <section id="reviews" class="py-20 lg:py-28 bg-white border-b border-zinc-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="flex flex-col md:flex-row items-end justify-between gap-6 mb-16">
-            <div>
-              <h2 class="text-3xl font-bold mb-4">Customer Feedback</h2>
-              <p class="text-slate-400">Direct insights from our clients in {{ region }}.</p>
+          <div class="text-center max-w-3xl mx-auto space-y-4 mb-16">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--brand-soft) text-(--brand-ink) text-xs font-semibold tracking-wide uppercase">
+              <span>Customer Feedback</span>
             </div>
-            <div v-if="b?.review_rating" class="flex items-center gap-4 bg-white/5 p-4 rounded-2xl border border-white/10">
-              <div class="text-4xl font-black text-amber-400">{{ b.review_rating }}</div>
-              <div>
-                <div class="flex text-amber-400 mb-1">
-                   <UIcon v-for="i in 5" :key="i" name="i-lucide-star" 
-                          :class="['size-4', i <= Math.round(b.review_rating) ? 'fill-current' : 'opacity-20']" />
-                </div>
-                <div class="text-sm text-slate-400">{{ b.review_count }} Reviews</div>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">
+              Selected Reviews
+            </h2>
+            <p class="text-lg text-zinc-600">
+              Honest feedback provided by verified clients regarding our communication and service delivery.
+            </p>
+          </div>
+
+          <div v-if="b?.review_count" class="max-w-2xl mx-auto bg-zinc-50 border border-zinc-200 p-8 rounded-2xl mb-12 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="text-center sm:text-left space-y-1">
+              <div class="text-3xl font-extrabold text-zinc-900">{{ b.review_rating }} <span class="text-lg text-zinc-400 font-normal">/ 5</span></div>
+              <div class="flex items-center justify-center sm:justify-start text-amber-500">
+                <UIcon v-for="i in 5" :key="i" name="i-lucide-star" class="size-4 fill-amber-500" />
               </div>
+              <p class="text-sm text-zinc-500">Based on {{ b.review_count }} public review record</p>
+            </div>
+            <div class="text-sm text-zinc-600 text-center sm:text-right max-w-xs">
+              Reviewers highlight both positive and critical experiences to ensure complete transparency.
             </div>
           </div>
 
-          <div v-if="reviewData.length > 0" class="grid md:grid-cols-2 gap-8">
-            <div v-for="review in reviewData" :key="review.review_id" class="bg-white/5 border border-white/10 p-8 rounded-3xl">
-              <div class="flex items-center gap-4 mb-6">
-                <UAvatar :src="review.ProfilePicture" :alt="review.Name" size="lg" icon="i-lucide-user" class="border-2 border-white/10" />
-                <div>
-                  <p class="font-bold text-white">{{ review.Name || 'Client' }}</p>
-                  <div class="flex text-amber-400">
-                     <UIcon v-for="i in 5" :key="i" name="i-lucide-star" 
-                            :class="['size-3', i <= (review.Rating || 5) ? 'fill-current' : 'opacity-20']" />
+          <div v-if="Array.isArray(b?.user_reviews) && b.user_reviews.length > 0" class="grid grid-cols-1 md:grid-cols-1 gap-6 max-w-2xl mx-auto">
+            <div v-for="(review, index) in b.user_reviews" :key="index" class="bg-zinc-50 p-8 rounded-2xl border border-zinc-200 space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="size-10 rounded-full bg-zinc-200 font-bold text-zinc-700 flex items-center justify-center text-sm">
+                    {{ review?.Name ? review.Name.charAt(0).toUpperCase() : 'U' }}
+                  </div>
+                  <div>
+                    <div class="font-bold text-zinc-900 text-sm">{{ review?.Name || 'Anonymous Reviewer' }}</div>
+                    <div class="text-xs text-zinc-500">{{ review?.published_at ? new Date(review.published_at).toLocaleDateString() : 'Verified Review' }}</div>
                   </div>
                 </div>
+                <div class="flex items-center text-amber-500">
+                  <UIcon v-for="i in (review?.Rating || 1)" :key="i" name="i-lucide-star" class="size-4 fill-amber-500" />
+                </div>
               </div>
-              <p class="text-slate-300 leading-relaxed italic text-sm text-pretty mb-4">
-                "{{ clean(review.text_original || review.Description) }}"
-              </p>
-              <p v-if="review.published_at" class="text-xs text-slate-500 font-medium">
-                {{ new Date(review.published_at).toLocaleDateString() }}
+              <p class="text-zinc-700 text-base leading-relaxed italic">
+                "{{ review?.Description || review?.text_original || 'No text provided.' }}"
               </p>
             </div>
           </div>
-          <div v-else class="text-center py-12 bg-white/5 rounded-3xl border border-white/10">
-            <p class="text-slate-400">We take all feedback seriously. Contact us to share your experience.</p>
+          <div v-else class="text-center text-zinc-500">
+            No customer reviews available at this time.
           </div>
         </div>
       </section>
 
-      <!-- Hours Section -->
-      <section id="hours" class="py-24 scroll-mt-24">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="bg-white border border-slate-100 rounded-3xl shadow-xl overflow-hidden">
-            <div class="bg-(--brand) p-8 text-white text-center">
-              <UIcon name="i-lucide-clock" class="size-12 mb-4 mx-auto opacity-80" />
-              <h2 class="text-2xl font-bold">Standard Operating Hours</h2>
-              <p class="text-blue-100 mt-2">Available for quotes and service throughout the week.</p>
+      <!-- Opening Hours -->
+      <section id="hours" class="py-20 lg:py-28 bg-zinc-50 border-b border-zinc-200">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto space-y-4 mb-16">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--brand-soft) text-(--brand-ink) text-xs font-semibold tracking-wide uppercase">
+              <span>Operating Schedule</span>
             </div>
-            <div class="p-8">
-              <div v-if="hours" class="space-y-4">
-                <div v-for="(times, day) in hours" :key="day" 
-                     :class="['flex items-center justify-between py-3 px-4 rounded-xl transition-colors', today === day ? 'bg-(--brand-soft) text-(--brand-ink) font-bold' : 'text-slate-600']">
-                  <span class="flex items-center gap-3">
-                    <UIcon v-if="today === day" name="i-lucide-calendar-check" class="size-5" />
-                    {{ day }}
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">
+              Opening Hours
+            </h2>
+            <p class="text-lg text-zinc-600">
+              Our weekly hours of availability for phone inquiries and contractor coordination.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-zinc-200 overflow-hidden shadow-xs">
+            <div class="divide-y divide-zinc-200">
+              <div 
+                v-for="(hoursList, dayName) in (b?.open_hours || {})" 
+                :key="dayName"
+                class="px-6 py-4 flex items-center justify-between text-sm"
+                :class="{'bg-(--brand-soft)/50 font-semibold text-(--brand-ink)': todayName === dayName}"
+              >
+                <div class="flex items-center gap-2 text-zinc-900">
+                  <span>{{ dayName }}</span>
+                  <UBadge v-if="todayName === dayName" size="xs" variant="subtle" class="bg-(--brand) text-white font-medium">Today</UBadge>
+                </div>
+                <div class="text-zinc-600">
+                  <span v-if="Array.isArray(hoursList) && hoursList.length > 0">
+                    {{ hoursList.join(', ') }}
                   </span>
-                  <span class="font-mono text-sm uppercase">{{ clean(times[0]) || 'Closed' }}</span>
+                  <span v-else class="text-zinc-400">Closed</span>
                 </div>
               </div>
-              <p v-else class="text-center text-slate-500 italic">Please contact us directly for our current hours.</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Contact Section -->
-      <section id="contact" class="py-24 bg-slate-50 scroll-mt-24">
+      <!-- Location -->
+      <section id="location" class="py-20 lg:py-28 bg-white border-b border-zinc-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid lg:grid-cols-2 gap-16">
-            <div>
-              <h2 class="text-3xl font-bold text-slate-900 mb-6">Get in Touch</h2>
-              <p class="text-slate-600 mb-10 leading-relaxed text-pretty">
-                Have questions about your roof or need a professional assessment? Reach out to Sunnyside Roofing Co today. We are ready to assist you with reliable advice and professional quotes.
-              </p>
-              
-              <div class="space-y-6">
-                <div v-if="phone" class="flex items-start gap-5">
-                  <div class="size-12 bg-white rounded-xl shadow-sm border border-slate-100 flex items-center justify-center shrink-0">
-                    <UIcon name="i-lucide-phone-call" class="size-6 text-(--brand-ink)" />
+          <div class="text-center max-w-3xl mx-auto space-y-4 mb-16">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--brand-soft) text-(--brand-ink) text-xs font-semibold tracking-wide uppercase">
+              <span>Our Location</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">
+              Visit or Contact Us in Fresno
+            </h2>
+            <p class="text-lg text-zinc-600">
+              Conveniently situated to serve residential and commercial clients across the local area.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-5 space-y-6">
+              <div class="bg-zinc-50 p-8 rounded-2xl border border-zinc-200 space-y-6">
+                <h3 class="text-xl font-bold text-zinc-900">Contact Details</h3>
+                <div class="space-y-4 text-sm text-zinc-600">
+                  <div class="flex items-start gap-3">
+                    <UIcon name="i-lucide-map-pin" class="size-5 text-(--brand) shrink-0 mt-0.5" />
+                    <div>
+                      <strong class="text-zinc-900 block">Address</strong>
+                      <span>{{ b?.address || '2654 E Warner Ave, Fresno, CA 93710' }}</span>
+                    </div>
                   </div>
-                  <div>
-                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Call Our Office</p>
-                    <a :href="`tel:${phone}`" class="text-lg font-bold text-slate-900 hover:text-(--brand-ink)">{{ phone }}</a>
+                  <div v-if="b?.phone" class="flex items-start gap-3">
+                    <UIcon name="i-lucide-phone" class="size-5 text-(--brand) shrink-0 mt-0.5" />
+                    <div>
+                      <strong class="text-zinc-900 block">Phone</strong>
+                      <a :href="`tel:${b.phone}`" class="text-(--brand) hover:underline font-semibold">{{ b.phone }}</a>
+                    </div>
+                  </div>
+                  <div class="flex items-start gap-3">
+                    <UIcon name="i-lucide-globe" class="size-5 text-(--brand) shrink-0 mt-0.5" />
+                    <div>
+                      <strong class="text-zinc-900 block">Service Region</strong>
+                      <span>Fresno, California and surrounding areas</span>
+                    </div>
                   </div>
                 </div>
 
-                <div v-if="address" class="flex items-start gap-5">
-                  <div class="size-12 bg-white rounded-xl shadow-sm border border-slate-100 flex items-center justify-center shrink-0">
-                    <UIcon name="i-lucide-map-pin" class="size-6 text-(--brand-ink)" />
-                  </div>
-                  <div>
-                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Our Location</p>
-                    <p class="text-lg font-bold text-slate-900">{{ address }}</p>
-                    <a v-if="directionsUrl" :href="directionsUrl" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-(--brand-ink) hover:underline mt-1 block">
-                      Get Directions
-                    </a>
-                  </div>
-                </div>
-
-                <div class="flex items-start gap-5">
-                  <div class="size-12 bg-white rounded-xl shadow-sm border border-slate-100 flex items-center justify-center shrink-0">
-                    <UIcon name="i-lucide-mail" class="size-6 text-(--brand-ink)" />
-                  </div>
-                  <div>
-                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Service Area</p>
-                    <p class="text-lg font-bold text-slate-900">{{ city }} and Surrounding Areas</p>
-                  </div>
+                <div class="pt-4 border-t border-zinc-200">
+                  <UButton 
+                    as="a" 
+                    :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b?.address || '2654 E Warner Ave, Fresno, CA 93710')}`" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    block 
+                    class="bg-(--brand) hover:bg-(--brand-dark) text-white font-medium py-3 rounded-xl transition-colors"
+                  >
+                    Get Directions on Google Maps
+                  </UButton>
                 </div>
               </div>
+            </div>
 
-              <!-- Mini Map / Image placeholder -->
-              <div v-if="mapsUrl" class="mt-12 rounded-3xl overflow-hidden border border-slate-200 shadow-md h-64 bg-slate-100">
+            <div class="lg:col-span-7">
+              <div class="rounded-2xl overflow-hidden border border-zinc-200 shadow-sm h-[400px] bg-zinc-100">
                 <iframe
-                  :src="mapsUrl"
-                  width="100%"
-                  height="100%"
-                  style="border:0;"
-                  allowfullscreen=""
+                  title="Sunnyside Roofing Co Location Map"
+                  class="w-full h-full border-0"
                   loading="lazy"
                   referrerpolicy="no-referrer-when-downgrade"
+                  :src="`https://maps.google.com/maps?q=${encodeURIComponent(b?.address || '2654 E Warner Ave, Fresno, CA 93710')}&t=&z=15&ie=UTF8&iwloc=&output=embed`"
                 ></iframe>
               </div>
             </div>
-
-            <div class="bg-white p-8 md:p-10 rounded-3xl shadow-xl border border-slate-100">
-              <h3 class="text-2xl font-bold text-slate-900 mb-2">Send an Enquiry</h3>
-              <p class="text-slate-500 text-sm mb-8">This form opens your email app with your message ready to send.</p>
-              
-              <form @submit.prevent="handleContactSubmit" class="space-y-5">
-                <!-- Honeypot -->
-                <div class="sr-only">
-                  <label for="website">Website</label>
-                  <input id="website" v-model="form.website" type="text" tabindex="-1" autocomplete="off">
-                </div>
-
-                <div class="grid sm:grid-cols-2 gap-5">
-                  <div class="space-y-1.5">
-                    <label for="name" class="text-sm font-semibold text-slate-700">Full Name *</label>
-                    <input id="name" v-model="form.name" type="text" required maxlength="100" autocomplete="name"
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 outline-none focus:ring-2 focus:ring-(--brand) focus:border-transparent transition-all"
-                           placeholder="John Doe">
-                    <p v-if="formErrors.name" class="text-xs text-red-500">{{ formErrors.name }}</p>
-                  </div>
-                  <div class="space-y-1.5">
-                    <label for="email" class="text-sm font-semibold text-slate-700">Email Address *</label>
-                    <input id="email" v-model="form.email" type="email" required maxlength="254" autocomplete="email"
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 outline-none focus:ring-2 focus:ring-(--brand) focus:border-transparent transition-all"
-                           placeholder="john@example.com">
-                    <p v-if="formErrors.email" class="text-xs text-red-500">{{ formErrors.email }}</p>
-                  </div>
-                </div>
-
-                <div class="space-y-1.5">
-                  <label for="tel" class="text-sm font-semibold text-slate-700">Phone Number (Optional)</label>
-                  <input id="tel" v-model="form.phone" type="tel" maxlength="30" autocomplete="tel"
-                         class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 outline-none focus:ring-2 focus:ring-(--brand) focus:border-transparent transition-all"
-                         placeholder="(555) 000-0000">
-                </div>
-
-                <div class="space-y-1.5">
-                  <label for="message" class="text-sm font-semibold text-slate-700">Message *</label>
-                  <textarea id="message" v-model="form.message" rows="5" required maxlength="2000"
-                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 outline-none focus:ring-2 focus:ring-(--brand) focus:border-transparent transition-all resize-none"
-                            placeholder="Tell us about your project..."></textarea>
-                  <p v-if="formErrors.message" class="text-xs text-red-500">{{ formErrors.message }}</p>
-                </div>
-
-                <div class="pt-4">
-                  <UButton type="submit" size="xl" block 
-                           :loading="formStatus === 'sending'"
-                           class="bg-(--brand) hover:bg-(--brand-dark) text-white font-bold py-4 rounded-xl shadow-lg">
-                    <span v-if="formStatus === 'idle'">Send Enquiry</span>
-                    <span v-else-if="formStatus === 'success'">Email Prepared!</span>
-                    <span v-else>Processing...</span>
-                  </UButton>
-                </div>
-
-                <div v-if="formStatus === 'success'" aria-live="polite" class="bg-emerald-50 text-emerald-700 p-4 rounded-xl text-sm border border-emerald-100 mt-4">
-                  <p class="font-bold mb-1 flex items-center gap-2">
-                    <UIcon name="i-lucide-check-circle" />
-                    Success!
-                  </p>
-                  Your email application should have opened. If it didn't, please email us directly at {{ b?.emails?.[0] || 'info@sunnysideroofing.com' }}.
-                </div>
-              </form>
-            </div>
           </div>
         </div>
       </section>
 
-      <!-- FAQ Section -->
-      <section v-if="phone || hours || address" class="py-24">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 class="text-3xl font-bold text-slate-900 mb-12 text-center">Frequently Asked Questions</h2>
+      <!-- FAQ -->
+      <section id="faq" class="py-20 lg:py-28 bg-zinc-50 border-b border-zinc-200">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto space-y-4 mb-16">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--brand-soft) text-(--brand-ink) text-xs font-semibold tracking-wide uppercase">
+              <span>Questions &amp; Answers</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">
+              Frequently Asked Questions
+            </h2>
+            <p class="text-lg text-zinc-600">
+              Clear information about our business location, hours, and contact procedures.
+            </p>
+          </div>
+
           <div class="space-y-4">
-            <details v-if="category" class="group bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
-              <summary class="flex items-center justify-between p-6 text-lg font-bold text-slate-900 cursor-pointer list-none">
-                What roofing services do you provide?
-                <UIcon name="i-lucide-chevron-down" class="size-5 transition-transform group-open:rotate-180" />
+            <details class="group bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs open:ring-2 open:ring-(--brand)/20 transition-all">
+              <summary class="flex justify-between items-center font-semibold text-zinc-900 cursor-pointer list-none">
+                <span>What are your business opening hours?</span>
+                <UIcon name="i-lucide-chevron-down" class="size-5 text-zinc-500 transition-transform group-open:rotate-180" />
               </summary>
-              <div class="px-6 pb-6 text-slate-600 leading-relaxed">
-                As a specialized {{ category }}, we focus on asphalt roofing installations, general contracting for roofing projects, and comprehensive repairs throughout {{ city }}.
-              </div>
+              <p class="mt-4 text-zinc-600 text-sm leading-relaxed">
+                We are open Monday through Friday from 7 AM to 5 PM, and Saturdays from 7 AM to 11 AM. We are closed on Sundays.
+              </p>
             </details>
 
-            <details v-if="address" class="group bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
-              <summary class="flex items-center justify-between p-6 text-lg font-bold text-slate-900 cursor-pointer list-none">
-                Where is Sunnyside Roofing Co located?
-                <UIcon name="i-lucide-chevron-down" class="size-5 transition-transform group-open:rotate-180" />
+            <details class="group bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs open:ring-2 open:ring-(--brand)/20 transition-all">
+              <summary class="flex justify-between items-center font-semibold text-zinc-900 cursor-pointer list-none">
+                <span>Where is Sunnyside Roofing Co located?</span>
+                <UIcon name="i-lucide-chevron-down" class="size-5 text-zinc-500 transition-transform group-open:rotate-180" />
               </summary>
-              <div class="px-6 pb-6 text-slate-600 leading-relaxed">
-                We are located at {{ address }} in {{ city }}, {{ region }}. We primarily serve the local community and surrounding neighborhoods with professional roofing solutions.
-              </div>
+              <p class="mt-4 text-zinc-600 text-sm leading-relaxed">
+                Our business address is {{ b?.address || '2654 E Warner Ave, Fresno, CA 93710' }}. We serve Fresno and surrounding California communities.
+              </p>
             </details>
 
-            <details v-if="hours" class="group bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
-              <summary class="flex items-center justify-between p-6 text-lg font-bold text-slate-900 cursor-pointer list-none">
-                When are you open for consultations?
-                <UIcon name="i-lucide-chevron-down" class="size-5 transition-transform group-open:rotate-180" />
+            <details class="group bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs open:ring-2 open:ring-(--brand)/20 transition-all">
+              <summary class="flex justify-between items-center font-semibold text-zinc-900 cursor-pointer list-none">
+                <span>How can I contact the company directly?</span>
+                <UIcon name="i-lucide-chevron-down" class="size-5 text-zinc-500 transition-transform group-open:rotate-180" />
               </summary>
-              <div class="px-6 pb-6 text-slate-600 leading-relaxed">
-                Our standard hours are Monday through Friday from 7 AM to 5 PM, and Saturday from 7 AM to 11 AM. We are closed on Sundays.
-              </div>
+              <p class="mt-4 text-zinc-600 text-sm leading-relaxed">
+                You can reach us by phone at {{ b?.phone || '(559) 281-2578' }} during our operating hours, or by submitting an enquiry through our contact form.
+              </p>
             </details>
+
+            <details class="group bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs open:ring-2 open:ring-(--brand)/20 transition-all">
+              <summary class="flex justify-between items-center font-semibold text-zinc-900 cursor-pointer list-none">
+                <span>What services do you provide?</span>
+                <UIcon name="i-lucide-chevron-down" class="size-5 text-zinc-500 transition-transform group-open:rotate-180" />
+              </summary>
+              <p class="mt-4 text-zinc-600 text-sm leading-relaxed">
+                We specialize as a roofing contractor and asphalt contractor, providing professional assessments and trade services in the local area.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact -->
+      <section id="contact" class="py-20 lg:py-28 bg-white border-b border-zinc-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-3xl mx-auto space-y-4 mb-16">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--brand-soft) text-(--brand-ink) text-xs font-semibold tracking-wide uppercase">
+              <span>Get in Touch</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">
+              Contact Sunnyside Roofing Co
+            </h2>
+            <p class="text-lg text-zinc-600">
+              Send us a message or call us directly to discuss your roofing and asphalt project requirements.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            <div class="lg:col-span-5 space-y-6">
+              <div class="bg-zinc-50 p-8 rounded-2xl border border-zinc-200 space-y-6">
+                <h3 class="text-xl font-bold text-zinc-900">Contact Information</h3>
+                <div class="space-y-4 text-sm text-zinc-600">
+                  <div class="flex items-start gap-3">
+                    <UIcon name="i-lucide-phone" class="size-5 text-(--brand) shrink-0 mt-0.5" />
+                    <div>
+                      <strong class="text-zinc-900 block">Phone</strong>
+                      <a :href="`tel:${b?.phone || '(559) 281-2578'}`" class="text-(--brand) hover:underline font-semibold">{{ b?.phone || '(559) 281-2578' }}</a>
+                    </div>
+                  </div>
+                  <div class="flex items-start gap-3">
+                    <UIcon name="i-lucide-map-pin" class="size-5 text-(--brand) shrink-0 mt-0.5" />
+                    <div>
+                      <strong class="text-zinc-900 block">Address</strong>
+                      <span>{{ b?.address || '2654 E Warner Ave, Fresno, CA 93710' }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-6 border-t border-zinc-200 space-y-2">
+                  <div class="text-xs font-semibold text-zinc-900 uppercase tracking-wider">Business Hours Summary</div>
+                  <div class="text-sm text-zinc-600">Monday – Friday: 7 AM – 5 PM</div>
+                  <div class="text-sm text-zinc-600">Saturday: 7 AM – 11 AM</div>
+                  <div class="text-sm text-zinc-600">Sunday: Closed</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7">
+              <div class="bg-zinc-50 p-8 sm:p-10 rounded-2xl border border-zinc-200">
+                <form class="space-y-6" @submit.prevent="handleContactSubmit">
+                  <!-- Honeypot -->
+                  <div class="hidden" aria-hidden="true">
+                    <label for="website-hp">Website</label>
+                    <input id="website-hp" v-model="formWebsite" type="text" tabindex="-1" autocomplete="off" />
+                  </div>
+
+                  <div v-if="formError" class="p-4 rounded-xl bg-red-50 text-red-700 text-sm font-medium" role="alert">
+                    {{ formError }}
+                  </div>
+
+                  <div v-if="formStatus === 'success'" class="p-4 rounded-xl bg-green-50 text-green-700 text-sm font-medium" role="status" aria-live="polite">
+                    Your email app should have opened with your message. If it did not, please call us directly at {{ b?.phone || '(559) 281-2578' }}.
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                      <label for="contact-name" class="block text-sm font-semibold text-zinc-900">Your Name <span class="text-red-500">*</span></label>
+                      <input 
+                        id="contact-name"
+                        v-model="formName"
+                        type="text"
+                        required
+                        maxlength="100"
+                        autocomplete="name"
+                        class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-zinc-900 text-sm focus:outline-hidden focus:ring-2 focus:ring-(--brand)"
+                        placeholder="John Smith"
+                      />
+                    </div>
+
+                    <div class="space-y-2">
+                      <label for="contact-email" class="block text-sm font-semibold text-zinc-900">Email Address <span class="text-red-500">*</span></label>
+                      <input 
+                        id="contact-email"
+                        v-model="formEmail"
+                        type="email"
+                        required
+                        maxlength="254"
+                        autocomplete="email"
+                        class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-zinc-900 text-sm focus:outline-hidden focus:ring-2 focus:ring-(--brand)"
+                        placeholder="john@example.com"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="space-y-2">
+                    <label for="contact-phone" class="block text-sm font-semibold text-zinc-900">Phone Number (Optional)</label>
+                    <input 
+                      id="contact-phone"
+                      v-model="formPhone"
+                      type="tel"
+                      maxlength="30"
+                      autocomplete="tel"
+                      class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-zinc-900 text-sm focus:outline-hidden focus:ring-2 focus:ring-(--brand)"
+                      placeholder="(559) 000-0000"
+                    />
+                  </div>
+
+                  <div class="space-y-2">
+                    <label for="contact-message" class="block text-sm font-semibold text-zinc-900">Message <span class="text-red-500">*</span></label>
+                    <textarea 
+                      id="contact-message"
+                      v-model="formMessage"
+                      required
+                      rows="4"
+                      maxlength="2000"
+                      class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-white text-zinc-900 text-sm focus:outline-hidden focus:ring-2 focus:ring-(--brand)"
+                      placeholder="Please describe your roofing or asphalt project needs..."
+                    ></textarea>
+                  </div>
+
+                  <div class="space-y-4">
+                    <UButton 
+                      type="submit" 
+                      size="xl" 
+                      block
+                      :disabled="formStatus === 'sending'"
+                      class="bg-(--brand) hover:bg-(--brand-dark) text-white font-medium py-3.5 rounded-xl transition-colors cursor-pointer"
+                    >
+                      {{ formStatus === 'sending' ? 'Preparing Email...' : 'Send Message' }}
+                    </UButton>
+                    <p class="text-xs text-zinc-500 text-center">
+                      This form opens your email app with your message ready to send.
+                    </p>
+                  </div>
+                </form>
+              </div>
+            </div>
           </div>
         </div>
       </section>
     </main>
 
     <!-- Footer -->
-    <footer class="bg-slate-950 text-white pt-20 pb-12">
+    <footer class="bg-zinc-900 text-zinc-400 py-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
-          <div class="col-span-1 lg:col-span-2">
-            <div class="flex items-center gap-2 mb-6">
-              <div class="size-10 bg-(--brand) rounded-lg flex items-center justify-center text-white shrink-0">
-                <UIcon name="i-lucide-home" class="size-6" />
-              </div>
-              <span class="font-bold text-2xl tracking-tight">{{ title }}</span>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-12 pb-12 border-b border-zinc-800">
+          <div class="space-y-4">
+            <div class="text-xl font-bold text-white flex items-center gap-2">
+              <UIcon name="i-lucide-home" class="size-6 text-(--brand)" />
+              <span>{{ b?.title || 'Sunnyside Roofing Co' }}</span>
             </div>
-            <p class="text-slate-400 max-w-sm text-sm leading-relaxed mb-8">
-              Sunnyside Roofing Co is your trusted partner for high-quality asphalt roofing and contracting services in {{ city }}, {{ region }}. 
-              Built on reliability and dedicated service.
+            <p class="text-sm text-zinc-400 max-w-sm">
+              Professional roofing contractor and asphalt contracting services based in Fresno, California.
             </p>
-            <div v-if="phone" class="flex gap-4">
-              <a :href="`tel:${phone}`" class="size-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-(--brand) transition-colors">
-                <UIcon name="i-lucide-phone" class="size-5" />
-              </a>
-              <a v-if="directionsUrl" :href="directionsUrl" target="_blank" class="size-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-(--brand) transition-colors">
-                <UIcon name="i-lucide-map-pin" class="size-5" />
-              </a>
+          </div>
+
+          <div class="space-y-4">
+            <div class="text-sm font-semibold text-white uppercase tracking-wider">Quick Links</div>
+            <ul class="space-y-2 text-sm">
+              <li><a href="#about" class="hover:text-white transition-colors">About</a></li>
+              <li><a href="#services" class="hover:text-white transition-colors">Offerings</a></li>
+              <li><a href="#reviews" class="hover:text-white transition-colors">Reviews</a></li>
+              <li><a href="#hours" class="hover:text-white transition-colors">Hours</a></li>
+              <li><a href="#location" class="hover:text-white transition-colors">Location</a></li>
+              <li><a href="#faq" class="hover:text-white transition-colors">FAQ</a></li>
+              <li><a href="#contact" class="hover:text-white transition-colors">Contact</a></li>
+            </ul>
+          </div>
+
+          <div class="space-y-4">
+            <div class="text-sm font-semibold text-white uppercase tracking-wider">Contact Info</div>
+            <div class="space-y-2 text-sm">
+              <p>{{ b?.address || '2654 E Warner Ave, Fresno, CA 93710' }}</p>
+              <p v-if="b?.phone"><a :href="`tel:${b.phone}`" class="text-white hover:underline">{{ b.phone }}</a></p>
             </div>
-          </div>
-          
-          <div>
-            <h4 class="font-bold mb-6 text-lg">Quick Links</h4>
-            <ul class="space-y-4">
-              <li v-for="link in navLinks" :key="link.href">
-                <a :href="link.href" class="text-slate-400 hover:text-white transition-colors text-sm font-medium">
-                  {{ link.name }}
-                </a>
-              </li>
-            </ul>
-          </div>
-          
-          <div>
-            <h4 class="font-bold mb-6 text-lg">Business Details</h4>
-            <ul class="space-y-4 text-sm text-slate-400">
-              <li class="flex items-start gap-3">
-                <UIcon name="i-lucide-map-pin" class="size-5 shrink-0 text-slate-500" />
-                <span>{{ address || city + ', ' + region }}</span>
-              </li>
-              <li v-if="phone" class="flex items-center gap-3">
-                <UIcon name="i-lucide-phone" class="size-5 shrink-0 text-slate-500" />
-                <span>{{ phone }}</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <UIcon name="i-lucide-clock" class="size-5 shrink-0 text-slate-500" />
-                <span>Mon-Fri: 7AM–5PM<br>Sat: 7AM–11AM</span>
-              </li>
-            </ul>
           </div>
         </div>
-        
-        <div class="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-medium text-slate-500 uppercase tracking-widest">
-          <p>© {{ new Date().getFullYear() }} {{ title }}. All rights reserved.</p>
-          <div class="flex gap-8">
-            <span>{{ category }}</span>
-            <span>{{ city }}, {{ region }}</span>
+
+        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-4">
+          <p>&copy; {{ new Date().getFullYear() }} Sunnyside Roofing Co. All rights reserved.</p>
+          <div class="flex items-center gap-6">
+            <a href="#contact" class="hover:text-zinc-400 transition-colors">Privacy Policy</a>
+            <a href="#contact" class="hover:text-zinc-400 transition-colors">Terms of Service</a>
           </div>
         </div>
       </div>
     </footer>
 
     <!-- Mobile Sticky Action Bar -->
-    <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-100 shadow-[0_-8px_30px_rgb(0,0,0,0.08)] px-4 py-3 pb-[env(safe-area-inset-bottom,12px)]">
-      <div class="flex gap-3">
-        <UButton v-if="phone" :to="`tel:${phone}`" size="xl" block class="flex-1 bg-(--brand) text-white rounded-xl py-4">
-          <UIcon name="i-lucide-phone-call" class="mr-2" />
-          Call Now
-        </UButton>
-        <UButton v-if="directionsUrl" :href="directionsUrl" target="_blank" size="xl" variant="outline" class="flex-1 border-slate-200 text-slate-900 rounded-xl py-4">
-          <UIcon name="i-lucide-map" class="mr-2" />
-          Directions
-        </UButton>
-      </div>
+    <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-zinc-200 px-4 py-3 flex items-center justify-between gap-4 pb-[env(safe-area-inset-bottom)] shadow-lg">
+      <UButton v-if="b?.phone" as="a" :href="`tel:${b.phone}`" variant="outline" block class="flex-1 border-zinc-300 text-zinc-900 font-medium py-2.5 rounded-xl text-center">
+        <UIcon name="i-lucide-phone" class="size-4 mr-1 text-(--brand)" />
+        Call Us
+      </UButton>
+      <UButton as="a" href="#contact" block class="flex-1 bg-(--brand) text-white font-medium py-2.5 rounded-xl text-center shadow-xs">
+        <UIcon name="i-lucide-mail" class="size-4 mr-1" />
+        Enquire
+      </UButton>
     </div>
   </div>
-</template>
-
-<style>
-:root {
-  --brand: #1e3a8a;
-  --brand-dark: #1e1b4b;
-  --brand-soft: #eff6ff;
-  --brand-ink: #1e3a8a;
-}
-
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
-}
-
-.text-pretty {
-  text-wrap: pretty;
-}
-
-.text-balance {
-  text-wrap: balance;
-}
-
-/* Hide scrollbar on mobile menu */
-nav details summary::-webkit-details-marker {
-  display: none;
-}
-</style>
-</template>
 </template>
