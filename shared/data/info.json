@@ -1,0 +1,106 @@
+{
+  "longitude": -119.7416025,
+  "input_id": "59fd4812-860f-4b5d-a6ff-8f8dd8e820fe",
+  "link": "https://www.google.com/maps/place/Sunnyside+Roofing+Co/data=!4m7!3m6!1s0x80945cd86c1534f7:0xc76ad865770a6894!8m2!3d36.83626!4d-119.7416025!16s%2Fg%2F1vn_z613!19sChIJ9zQVbNhclIARlGgKd2XYasc?authuser=0&hl=en&g_ep=EgoyMDI2MTIxNi4wIJJjKgBIAVAD&rclk=1",
+  "cid": "14369535491379456148",
+  "title": "Sunnyside Roofing Co",
+  "categories": [
+    "Roofing contractor",
+    "Asphalt contractor"
+  ],
+  "category": "Roofing contractor",
+  "address": "2654 E Warner Ave, Fresno, CA 93710",
+  "open_hours": {
+    "Friday": [
+      "7 AM–5 PM"
+    ],
+    "Monday": [
+      "7 AM–5 PM"
+    ],
+    "Saturday": [
+      "7–11 AM"
+    ],
+    "Sunday": [
+      "Closed"
+    ],
+    "Thursday": [
+      "7 AM–5 PM"
+    ],
+    "Tuesday": [
+      "7 AM–5 PM"
+    ],
+    "Wednesday": [
+      "7 AM–5 PM"
+    ]
+  },
+  "popular_times": {},
+  "web_site": "",
+  "phone": "(559) 281-2578",
+  "plus_code": "R7P5+G9 Fresno, California",
+  "review_count": 1,
+  "review_rating": 1,
+  "reviews_per_rating": {
+    "1": 1,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0
+  },
+  "latitude": 36.836259999999996,
+  "longtitude": -119.7416025,
+  "status": "",
+  "description": "",
+  "reviews_link": "",
+  "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AL4_8Wj8jtsBWi1UCKhz6EJg5KoyOatywYCGMknw_DHazD7JnVzw0F016utI9U4luFTFdxB8_2xBJYxiqhC36AwmnJOfP1q9FPzd5XU64GTyBwQa-fhjNFTC6oF9kJVpMSB6I8e4maqY=w408-h264-k-no",
+  "timezone": "America/Los_Angeles",
+  "price_range": "",
+  "data_id": "0x80945cd86c1534f7:0xc76ad865770a6894",
+  "street_view_url": "",
+  "place_id": "ChIJ9zQVbNhclIARlGgKd2XYasc",
+  "images": [],
+  "reservations": null,
+  "order_online": null,
+  "menu": {
+    "link": "",
+    "source": ""
+  },
+  "owner": {
+    "id": "117891472034661337867",
+    "name": "Sunnyside Roofing Co (Owner)",
+    "link": "https://www.google.com/maps/contrib/117891472034661337867"
+  },
+  "complete_address": {
+    "borough": "",
+    "street": "2654 E Warner Ave",
+    "city": "Fresno",
+    "postal_code": "93710",
+    "state": "California",
+    "country": "US"
+  },
+  "credit_cards_accepted": null,
+  "about": null,
+  "user_reviews": [
+    {
+      "Name": "SPlum1996 Gmail",
+      "ProfilePicture": "https://lh3.googleusercontent.com/a/ACg8ocI1B_cg_zBzBy9JyDbqCvdGnrP0FH34zKbMSlz7RPKVxGNDQA=s120-c-rp-mo-ba12-br100",
+      "Rating": 1,
+      "Description": "Called on a weekday and the dude didn't even bother to turn the TV down when he answered the phone with \"Hello?\"\n\nOk, so is this the roofing company or not? Ok it is, great.\n\nI asked him if he could come check out my roof. He took down my address and he said he'd be there in a week. I figured ok, maybe he's watching a really long marathon or something.\n\nIt has been 7 months and I still haven't heard from him. Don't bother.",
+      "Images": null,
+      "When": "6 years ago",
+      "review_id": "ChZDSUhNMG9nS0VJQ0FnSURNMGFfRVRREAE",
+      "source": "Google",
+      "rating_scale": 5,
+      "rating_float": 1,
+      "author_url": "https://www.google.com/maps/contrib/116836075646828158823/reviews?hl=en-US",
+      "posted_at_unix_micros": 1577994165083333,
+      "updated_at_unix_micros": 1577994165083333,
+      "language": "en",
+      "translated_lang": "",
+      "text_original": "Called on a weekday and the dude didn't even bother to turn the TV down when he answered the phone with \"Hello?\"\n\nOk, so is this the roofing company or not? Ok it is, great.\n\nI asked him if he could come check out my roof. He took down my address and he said he'd be there in a week. I figured ok, maybe he's watching a really long marathon or something.\n\nIt has been 7 months and I still haven't heard from him. Don't bother.",
+      "text_translated": "",
+      "published_at": "2020-01-02T19:42:45.083333Z"
+    }
+  ],
+  "user_reviews_extended": null,
+  "emails": null
+}
